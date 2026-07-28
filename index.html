@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Quiz Challenge</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            --glass-bg: rgba(255, 255, 255, 0.07);
+            --glass-border: rgba(255, 255, 255, 0.15);
+            --glass-card: rgba(15, 23, 42, 0.75);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #8b5cf6;
+            --accent-hover: #7c3aed;
+            --accent-glow: rgba(139, 92, 246, 0.4);
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --shadow-main: 0 20px 40px rgba(0,0,0,0.4);
+        }
+
+        body.theme-dark {
+            --bg-gradient: linear-gradient(135deg, #090d16 0%, #111827 50%, #1f192f 100%);
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-card: rgba(15, 23, 42, 0.85);
+            --text-primary: #f9fafb;
+            --text-secondary: #9ca3af;
+        }
+
+        body.theme-light {
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #fce7f3 100%);
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.6);
+            --glass-card: rgba(255, 255, 255, 0.8);
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --accent-glow: rgba(99, 102, 241, 0.3);
+            --shadow-main: 0 20px 40px rgba(0,0,0,0.08);
+        }
+
+        body.theme-gradient {
+            --bg-gradient: linear-gradient(135deg, #4338ca 0%, #6d28d9 50%, #be185d 100%);
+            --glass-bg: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.25);
+            --glass-card: rgba(20, 15, 38, 0.8);
+            --text-primary: #ffffff;
+            --text-secondary: #cbd5e1;
+            --accent-color: #ec4899;
+            --accent-hover: #db2777;
+            --accent-glow: rgba(236, 72, 153, 0.4);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; user-select: none; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg-gradient);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 70px 20px 20px 20px;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #particles-canvas, #confetti-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+        }
+        #particles-canvas { z-index: 0; }
+        #confetti-canvas { z-index: 100; }
+
+        .container { width: 100%; max-width: 750px; z-index: 1; position: relative; }
+
+        .glass-card {
+            background: var(--glass-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            box-shadow: var(--shadow-main);
+            transition: all 0.3s ease;
+        }
+
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+
+        h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 6px; }
+        h2 { font-size: 1.6rem; font-weight: 700; margin-bottom: 12px; }
+        p.subtitle { color: var(--text-secondary); font-size: 1rem; margin-bottom: 20px; }
+
+        label { display: block; text-align: left; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); margin-bottom: 6px; text-transform: uppercase; }
+        
+        input[type="text"] {
+            width: 100%; padding: 12px 16px; background: var(--glass-bg);
+            border: 1px solid var(--glass-border); border-radius: var(--radius-md);
+            color: var(--text-primary); font-size: 1rem; outline: none; margin-bottom: 16px;
+        }
+        input[type="text"]:focus { border-color: var(--accent-color); box-shadow: 0 0 12px var(--accent-glow); }
+
+        .btn {
+            background: var(--accent-color); color: #fff; border: none; padding: 12px 20px;
+            font-size: 1rem; font-weight: 600; border-radius: var(--radius-md); cursor: pointer;
+            transition: all 0.2s ease; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 15px var(--accent-glow);
+        }
+        .btn:hover { background: var(--accent-hover); transform: translateY(-2px); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .btn-secondary { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); box-shadow: none; }
+        .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); }
+
+        .btn-group { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 15px; }
+
+        /* FIXED: Top-Right Controls Header */
+        .top-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 8px;
+            z-index: 1000;
+            background: var(--glass-card);
+            padding: 6px 12px;
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .theme-btn {
+            width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--glass-border); cursor: pointer; transition: transform 0.2s;
+        }
+        .theme-btn:hover { transform: scale(1.15); }
+        .theme-btn.dark { background: #0f172a; }
+        .theme-btn.light { background: #e0e7ff; }
+        .theme-btn.gradient { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+
+        .animate-pop { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        @keyframes popIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+        .shake { animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+
+        .selection-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+        .select-card {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 10px;
+            border-radius: var(--radius-md); text-align: center; cursor: pointer; font-weight: 600; font-size: 0.85rem;
+        }
+        .select-card:hover { border-color: var(--accent-color); }
+        .select-card.selected { background: var(--accent-color); color: white; box-shadow: 0 0 10px var(--accent-glow); }
+
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--glass-border); }
+        .hud-item { display: flex; flex-direction: column; align-items: center; }
+        .hud-label { font-size: 0.7rem; color: var(--text-secondary); text-transform: uppercase; font-weight: 700; }
+        .hud-value { font-size: 1.1rem; font-weight: 800; }
+
+        .timer-container { position: relative; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; }
+        .timer-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+        .timer-circle-bg { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 4; }
+        .timer-circle-path { fill: none; stroke: var(--accent-color); stroke-width: 4; stroke-dasharray: 126; stroke-dashoffset: 0; transition: stroke-dashoffset 1s linear; }
+        .timer-text { position: absolute; font-weight: 800; font-size: 0.9rem; }
+
+        .progress-bar-container { width: 100%; height: 6px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; margin-bottom: 20px; }
+        .progress-bar-fill { height: 100%; width: 0%; background: var(--accent-color); transition: width 0.3s; }
+
+        .question-title { font-size: 1.2rem; font-weight: 700; line-height: 1.4; margin-bottom: 20px; min-height: 50px; }
+        .options-grid { display: grid; gap: 10px; margin-bottom: 15px; }
+
+        .option-btn {
+            background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 14px 16px;
+            border-radius: var(--radius-md); color: var(--text-primary); font-size: 0.95rem; font-weight: 500;
+            text-align: left; cursor: pointer; transition: all 0.2s;
+        }
+        .option-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); border-color: var(--accent-color); }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.25) !important; border-color: var(--success) !important; color: #10b981; font-weight: 700; }
+        .option-btn.wrong { background: rgba(239, 68, 68, 0.25) !important; border-color: var(--danger) !important; color: #ef4444; }
+        .option-btn.dimmed { opacity: 0.3; cursor: not-allowed; }
+
+        .lifelines-bar { display: flex; justify-content: space-around; padding-top: 12px; border-top: 1px solid var(--glass-border); }
+        .lifeline-btn { background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary); padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+        .lifeline-btn:hover:not(:disabled) { background: var(--accent-color); }
+
+        .result-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 15px 0; }
+        .stat-box { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 12px; border-radius: var(--radius-md); text-align: center; }
+        .grade-badge { width: 75px; height: 75px; border-radius: 50%; background: var(--accent-color); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 900; margin: 0 auto 10px; box-shadow: 0 0 25px var(--accent-glow); }
+
+        .leaderboard-table { width: 100%; border-collapse: collapse; margin-top: 10px; text-align: left; }
+        .leaderboard-table th, .leaderboard-table td { padding: 10px; border-bottom: 1px solid var(--glass-border); font-size: 0.85rem; }
+
+        .badges-container { display: flex; justify-content: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .badge-item { background: var(--glass-bg); border: 1px solid var(--glass-border); padding: 5px 10px; border-radius: 15px; font-size: 0.75rem; opacity: 0.4; filter: grayscale(1); }
+        .badge-item.unlocked { opacity: 1; filter: grayscale(0); border-color: var(--warning); background: rgba(245, 158, 11, 0.15); }
+
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); z-index: 500; display: flex; align-items: center; justify-content: center; padding: 15px; }
+        .modal-content { width: 100%; max-width: 450px; max-height: 85vh; overflow-y: auto; }
+
+        @media (max-width: 600px) {
+            body { padding-top: 60px; }
+            .glass-card { padding: 20px; }
+            h1 { font-size: 1.8rem; }
+            .selection-grid { grid-template-columns: repeat(2, 1fr); }
+            .result-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="theme-dark">
+
+    <canvas id="particles-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Visible Header Theme Selector -->
+    <div class="top-controls">
+        <button class="theme-btn dark" onclick="setTheme('dark')" title="Dark Theme"></button>
+        <button class="theme-btn light" onclick="setTheme('light')" title="Light Theme"></button>
+        <button class="theme-btn gradient" onclick="setTheme('gradient')" title="Gradient Theme"></button>
+    </div>
+
+    <div class="container">
+        <!-- HOME SCREEN -->
+        <div id="screen-home" class="glass-card animate-pop text-center">
+            <h1>🧠 Ultimate Quiz</h1>
+            <p class="subtitle">Test your knowledge and beat the high score!</p>
+
+            <div style="text-align: left;">
+                <label for="player-name">Player Name</label>
+                <input type="text" id="player-name" placeholder="Enter name..." maxlength="15">
+
+                <label>Category</label>
+                <div class="selection-grid" id="category-selector">
+                    <div class="select-card selected" data-value="HTML">HTML</div>
+                    <div class="select-card" data-value="CSS">CSS</div>
+                    <div class="select-card" data-value="JS">JS</div>
+                    <div class="select-card" data-value="Python">Python</div>
+                    <div class="select-card" data-value="GK">GK</div>
+                    <div class="select-card" data-value="CS">CS</div>
+                </div>
+
+                <label>Difficulty</label>
+                <div class="selection-grid" id="difficulty-selector">
+                    <div class="select-card selected" data-value="easy">Easy</div>
+                    <div class="select-card" data-value="medium">Medium</div>
+                    <div class="select-card" data-value="hard">Hard</div>
+                </div>
+            </div>
+
+            <button class="btn" style="width: 100%;" onclick="startQuiz()">▶ Start Quiz</button>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="openModal('modal-scores')">🏆 High Scores</button>
+                <button class="btn btn-secondary" onclick="openModal('modal-rules')">📖 Rules</button>
+            </div>
+        </div>
+
+        <!-- QUIZ SCREEN -->
+        <div id="screen-quiz" class="glass-card animate-pop hidden">
+            <div class="quiz-header">
+                <div class="hud-item"><span class="hud-label">Score</span><span class="hud-value" id="hud-score">0</span></div>
+                <div class="hud-item"><span class="hud-label">Lives</span><div style="font-size:1rem;" id="hud-lives">❤️❤️❤️</div></div>
+                <div class="hud-item"><span class="hud-label">Question</span><span class="hud-value" id="hud-progress">1/10</span></div>
+                <div class="timer-container">
+                    <svg class="timer-svg"><circle class="timer-circle-bg" cx="22" cy="22" r="18"></circle><circle class="timer-circle-path" id="timer-path" cx="22" cy="22" r="18"></circle></svg>
+                    <span class="timer-text" id="hud-timer">15</span>
+                </div>
+            </div>
+
+            <div class="progress-bar-container"><div class="progress-bar-fill" id="progress-bar"></div></div>
+            <div class="question-title" id="question-text">Loading question...</div>
+            <div class="options-grid" id="options-container"></div>
+
+            <div class="lifelines-bar">
+                <button class="lifeline-btn" id="btn-5050" onclick="use5050()">⚡ 50:50</button>
+                <button class="lifeline-btn" id="btn-skip" onclick="useSkip()">⏭️ Skip (<span id="skip-count">3</span>)</button>
+                <button class="lifeline-btn" onclick="pauseQuiz()">⏸️ Pause</button>
+            </div>
+        </div>
+
+        <!-- RESULT SCREEN -->
+        <div id="screen-result" class="glass-card animate-pop text-center hidden">
+            <h2>Quiz Completed!</h2>
+            <p class="subtitle" id="result-subtitle">Great effort!</p>
+
+            <div class="grade-badge" id="result-grade">A</div>
+
+            <div class="result-grid">
+                <div class="stat-box"><div class="hud-label">Player</div><div class="hud-value" id="res-name">-</div></div>
+                <div class="stat-box"><div class="hud-label">Score</div><div class="hud-value" style="color:var(--accent-color);" id="res-score">0</div></div>
+                <div class="stat-box"><div class="hud-label">Accuracy</div><div class="hud-value" id="res-accuracy">0%</div></div>
+                <div class="stat-box"><div class="hud-label">Correct / Wrong</div><div class="hud-value" id="res-count">0 / 0</div></div>
+            </div>
+
+            <div class="hud-label">Badges</div>
+            <div class="badges-container">
+                <div class="badge-item" id="badge-1">🥉 Beginner</div>
+                <div class="badge-item" id="badge-2">🥈 Learner</div>
+                <div class="badge-item" id="badge-3">🥇 Master</div>
+                <div class="badge-item" id="badge-4">👑 Champion</div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="restartQuiz()">🔄 Play Again</button>
+                <button class="btn btn-secondary" onclick="showScreen('screen-home')">🏠 Menu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div id="modal-rules" class="modal-overlay hidden">
+        <div class="glass-card modal-content animate-pop">
+            <h2>📖 Quiz Rules</h2>
+            <div style="text-align: left; font-size: 0.9rem; line-height: 1.5; color: var(--text-secondary);">
+                <p>• <strong>Timer:</strong> 15 seconds per question.</p>
+                <p>• <strong>Lives:</strong> 3 hearts. Wrong answers cost 1 heart.</p>
+                <p>• <strong>Points:</strong> +10 standard, +5 speed bonus (&lt;5s), +20 combo bonus every 5 correct answers.</p>
+                <p>• <strong>Lifelines:</strong> 1x 50:50 and 3 Skips per game.</p>
+            </div>
+            <button class="btn" style="width: 100%; margin-top: 15px;" onclick="closeModal('modal-rules')">Got It!</button>
+        </div>
+    </div>
+
+    <div id="modal-scores" class="modal-overlay hidden">
+        <div class="glass-card modal-content animate-pop">
+            <h2>🏆 Leaderboard</h2>
+            <table class="leaderboard-table">
+                <thead><tr><th>Player</th><th>Cat.</th><th>Score</th><th>Date</th></tr></thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+            <button class="btn btn-secondary" style="width: 100%; margin-top: 15px;" onclick="closeModal('modal-scores')">Close</button>
+        </div>
+    </div>
+
+    <div id="modal-pause" class="modal-overlay hidden">
+        <div class="glass-card modal-content text-center animate-pop">
+            <h2>⏸️ Paused</h2>
+            <div class="btn-group" style="grid-template-columns: 1fr; margin-top: 15px;">
+                <button class="btn" onclick="resumeQuiz()">▶ Resume</button>
+                <button class="btn btn-secondary" onclick="restartQuiz()">🔄 Restart</button>
+                <button class="btn btn-danger" onclick="quitQuiz()">🚪 Quit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Questions Database
+        const questionBank = {
+            HTML: [
+                { q: "What does HTML stand for?", options: ["Hyper Text Markup Language", "High Tech Language", "Hyper Transfer Mark Language", "Home Tool Markup Language"], answer: 0, difficulty: "easy" },
+                { q: "Which element is used for the largest heading?", options: ["<h6>", "<head>", "<h1>", "<heading>"], answer: 2, difficulty: "easy" },
+                { q: "Correct HTML for inserting a line break?", options: ["<break>", "<br>", "<lb>", "<line>"], answer: 1, difficulty: "easy" },
+                { q: "Which attribute specifies image alt text?", options: ["title", "src", "alt", "href"], answer: 2, difficulty: "easy" },
+                { q: "Which character indicates an end tag?", options: ["^", "*", "<", "/"], answer: 3, difficulty: "easy" },
+                { q: "Which element defines a footer?", options: ["<bottom>", "<footer>", "<section>", "<aside>"], answer: 1, difficulty: "easy" },
+                { q: "In HTML, onblur and onfocus are:", options: ["HTML elements", "Style attributes", "Event attributes", "Script tags"], answer: 2, difficulty: "medium" },
+                { q: "Graphic exercises in HTML5 use which tag?", options: ["<canvas>", "<graphic>", "<draw>", "<picture>"], answer: 0, difficulty: "medium" },
+                { q: "Which input type defines a slider control?", options: ["controls", "range", "slider", "scroll"], answer: 1, difficulty: "medium" },
+                { q: "Which element defines navigation links?", options: ["<navigate>", "<nav>", "<links>", "<menu>"], answer: 1, difficulty: "easy" },
+                { q: "HTML syntax for text input field?", options: ["<input type='field'>", "<textinput>", "<input type='text'>", "<textfield>"], answer: 2, difficulty: "easy" },
+                { q: "Which attribute marks input as mandatory?", options: ["placeholder", "validate", "important", "required"], answer: 3, difficulty: "medium" },
+                { q: "Correct doctype declaration for HTML5?", options: ["<!DOCTYPE html>", "<!DOCTYPE HTML5>", "<?xml version='1.0'?>", "<!DOCTYPE html PUBLIC>"], answer: 0, difficulty: "medium" },
+                { q: "Which tag displays scalar measurements?", options: ["<gauge>", "<range>", "<meter>", "<progress>"], answer: 2, difficulty: "hard" },
+                { q: "Which element embeds audio files?", options: ["<mp3>", "<sound>", "<audio>", "<music>"], answer: 2, difficulty: "medium" },
+                { q: "Attribute to open links in new tab?", options: ["target='_new'", "target='_blank'", "new='true'", "window='blank'"], answer: 1, difficulty: "medium" },
+                { q: "Purpose of <template> tag?", options: ["Rendered on load", "Hidden JS clone content", "Create CSS templates", "Define layouts"], answer: 1, difficulty: "hard" },
+                { q: "Which semantic tag represents self-contained content?", options: ["<section>", "<div>", "<article>", "<aside>"], answer: 2, difficulty: "medium" },
+                { q: "Default display value for <span>?", options: ["block", "inline", "inline-block", "flex"], answer: 1, difficulty: "easy" },
+                { q: "Persistent key-value browser storage API?", options: ["Cookies", "IndexedDB", "localStorage", "SessionVars"], answer: 2, difficulty: "hard" }
+            ],
+            CSS: [
+                { q: "What does CSS stand for?", options: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Syntax", "Colorful System"], answer: 1, difficulty: "easy" },
+                { q: "Which CSS property controls text size?", options: ["font-size", "text-style", "text-size", "font-weight"], answer: 0, difficulty: "easy" },
+                { q: "Select an element with id 'header'?", options: [".header", "*header", "#header", "header"], answer: 2, difficulty: "easy" },
+                { q: "Property used for background color?", options: ["color", "bg-color", "background-color", "canvas-color"], answer: 2, difficulty: "easy" },
+                { q: "Capitalize first letter of each word?", options: ["text-style: capital", "text-transform: capitalize", "transform: uppercase", "font-case: title"], answer: 1, difficulty: "medium" },
+                { q: "Space inside element border?", options: ["margin", "padding", "spacing", "border-spacing"], answer: 1, difficulty: "easy" },
+                { q: "Default CSS position value?", options: ["relative", "fixed", "absolute", "static"], answer: 3, difficulty: "medium" },
+                { q: "Hide element while reserving its layout space?", options: ["display: none", "visibility: hidden", "opacity: 0", "Both B and C"], answer: 3, difficulty: "hard" },
+                { q: "Flexbox property aligning cross axis items?", options: ["justify-content", "align-items", "flex-direction", "align-content"], answer: 1, difficulty: "medium" },
+                { q: "Grid unit representing fraction of available space?", options: ["px", "rem", "fr", "vh"], answer: 2, difficulty: "medium" },
+                { q: "Effect of box-sizing: border-box?", options: ["Includes padding & border in width", "Excludes padding from width", "Adds double border", "Forces square box"], answer: 0, difficulty: "medium" },
+                { q: "Stacking order of positioned elements?", options: ["z-index", "stack-order", "layer-index", "order"], answer: 0, difficulty: "medium" },
+                { q: "What does :nth-child(2n) select?", options: ["First two children", "Every even child", "Every odd child", "Second child"], answer: 1, difficulty: "hard" },
+                { q: "Property for smooth style state transitions?", options: ["animation", "transform", "transition", "smoothness"], answer: 2, difficulty: "medium" },
+                { q: "Turns element into flex container?", options: ["display: flex", "flex: 1", "layout: flexbox", "position: flex"], answer: 0, difficulty: "easy" },
+                { q: "Style all <p> elements inside a <div>?", options: ["div + p", "div p", "div > p", "div.p"], answer: 1, difficulty: "medium" },
+                { q: "Function applying blur to background behind element?", options: ["filter: blur()", "backdrop-filter: blur()", "background-blur()", "box-shadow: blur()"], answer: 1, difficulty: "hard" },
+                { q: "Correct CSS variable syntax?", options: ["var(--main-color)", "var(main-color)", "$main-color", "@main-color"], answer: 0, difficulty: "medium" },
+                { q: "Media query targeting screens < 768px?", options: ["@media (max-width: 768px)", "@media (min-width: 768px)", "@media screen < 768px", "@media (width: 768px)"], answer: 0, difficulty: "medium" },
+                { q: "Specificity weight of single ID selector?", options: ["0, 0, 0, 1", "0, 0, 1, 0", "0, 1, 0, 0", "1, 0, 0, 0"], answer: 2, difficulty: "hard" }
+            ],
+            JS: [
+                { q: "Block-scoped variable declaration in JS?", options: ["var", "let", "global", "def"], answer: 1, difficulty: "easy" },
+                { q: "Result of `typeof NaN`?", options: ["undefined", "null", "number", "NaN"], answer: 2, difficulty: "medium" },
+                { q: "Write 'Hello World' in alert box?", options: ["msg('Hello World');", "alertBox('Hello World');", "alert('Hello World');", "console.log('Hello World');"], answer: 2, difficulty: "easy" },
+                { q: "Method joining array elements into string?", options: ["concat()", "join()", "push()", "toString()"], answer: 1, difficulty: "easy" },
+                { q: "Evaluation of `2 + '2'` in JS?", options: ["4", "'22'", "NaN", "Error"], answer: 1, difficulty: "easy" },
+                { q: "Event when user clicks HTML element?", options: ["onhover", "onchange", "onclick", "onmouseclick"], answer: 2, difficulty: "easy" },
+                { q: "Purpose of Array.prototype.map()?", options: ["Filters array elements", "Creates transformed new array", "Mutates original array", "Finds element index"], answer: 1, difficulty: "medium" },
+                { q: "Check strict equality in JS?", options: ["==", "=", "===", "equals()"], answer: 2, difficulty: "easy" },
+                { q: "What does 'this' refer to inside arrow functions?", options: ["Window object", "Enclosing lexical scope", "Target element", "Undefined"], answer: 1, difficulty: "hard" },
+                { q: "Method converting object to JSON string?", options: ["JSON.parse()", "JSON.stringify()", "JSON.toObject()", "JSON.serialize()"], answer: 1, difficulty: "medium" },
+                { q: "Promise.all() behavior if one promise rejects?", options: ["Resolves valid ones", "Immediately rejects", "Ignores error", "Retries promise"], answer: 1, difficulty: "hard" },
+                { q: "Optional chaining operator?", options: ["??", "?:", "?.", "||"], answer: 2, difficulty: "medium" },
+                { q: "What is a Closure in JS?", options: ["Function bundled with outer lexical environment", "Window closer", "Loop termination syntax", "Private class tag"], answer: 0, difficulty: "hard" },
+                { q: "Delay function execution by 2 seconds?", options: ["sleep(2000)", "setTimeout(fn, 2000)", "wait(2000)", "setInterval(fn, 2000)"], answer: 1, difficulty: "medium" },
+                { q: "Array method removing last element?", options: ["shift()", "unshift()", "pop()", "splice()"], answer: 2, difficulty: "easy" },
+                { q: "Prevents modification of object in JS?", options: ["Object.seal()", "Object.freeze()", "const", "static"], answer: 1, difficulty: "hard" },
+                { q: "Return value of async functions by default?", options: ["A Promise", "Undefined", "Boolean", "Null"], answer: 0, difficulty: "medium" },
+                { q: "Operator spreading array or object items?", options: ["...", "---", "&&", "||"], answer: 0, difficulty: "easy" },
+                { q: "What is Event Bubbling?", options: ["Event propagates up through parents", "Triggers repeatedly", "Drops down from window", "Triggers on hover"], answer: 0, difficulty: "hard" },
+                { q: "Add elements to start of array?", options: ["push()", "unshift()", "pop()", "shift()"], answer: 1, difficulty: "medium" }
+            ],
+            Python: [
+                { q: "Output 'Hello World' in Python?", options: ["console.log('Hello World')", "echo('Hello World')", "print('Hello World')", "System.out.println('Hello World')"], answer: 2, difficulty: "easy" },
+                { q: "Single-line comment symbol in Python?", options: ["//", "#", "/*", "--"], answer: 1, difficulty: "easy" },
+                { q: "Correct Python file extension?", options: [".python", ".py", ".pyt", ".pt"], answer: 1, difficulty: "easy" },
+                { q: "Create variable with numeric value 5?", options: ["int x = 5", "x = 5", "num x = 5", "var x = 5"], answer: 1, difficulty: "easy" },
+                { q: "Ordered, changeable, duplicate-allowing collection?", options: ["Tuple", "Set", "Dictionary", "List"], answer: 3, difficulty: "easy" },
+                { q: "Start a `for` loop in Python?", options: ["for x in y:", "for (x = 0; x < y; x++)", "foreach x in y", "loop x through y"], answer: 0, difficulty: "easy" },
+                { q: "Function returning list length?", options: ["length()", "count()", "len()", "size()"], answer: 2, difficulty: "easy" },
+                { q: "Defines custom function in Python?", options: ["func", "def", "function", "define"], answer: 1, difficulty: "easy" },
+                { q: "Output of `type([])`?", options: ["<class 'array'>", "<class 'list'>", "<class 'set'>", "<class 'tuple'>"], answer: 1, difficulty: "medium" },
+                { q: "Exponentiation operator in Python?", options: ["^", "**", "pow", "//"], answer: 1, difficulty: "medium" },
+                { q: "Difference between Tuple and List?", options: ["Tuples are mutable", "Tuples are immutable", "Lists hold only ints", "Tuples index faster"], answer: 1, difficulty: "medium" },
+                { q: "Floor division operator `//` effect?", options: ["Returns float", "Rounds down to integer", "Returns remainder", "Multiplies"], answer: 1, difficulty: "medium" },
+                { q: "Library for random choices in Python?", options: ["math", "random", "sys", "os"], answer: 1, difficulty: "easy" },
+                { q: "Keyword for exception catch block?", options: ["catch", "except", "error", "try"], answer: 1, difficulty: "medium" },
+                { q: "Output of `[x*2 for x in range(3)]`?", options: ["[0, 2, 4]", "[2, 4, 6]", "[0, 1, 2]", "[1, 2, 3]"], answer: 0, difficulty: "hard" },
+                { q: "`__init__` method in Python classes?", options: ["Constructor initializer", "Destructor", "Static module loader", "Main method"], answer: 0, difficulty: "medium" },
+                { q: "Convert string '123' to integer?", options: ["int('123')", "Integer('123')", "str.toInt('123')", "(int)'123'"], answer: 0, difficulty: "easy" },
+                { q: "What is PEP 8?", options: ["Python execution protocol", "Style guide for Python", "Security standard", "Package manager"], answer: 1, difficulty: "hard" },
+                { q: "What does `*args` pass to function?", options: ["Keywords as dict", "Positional args as tuple", "Pointers", "List of variables"], answer: 1, difficulty: "hard" },
+                { q: "Safe dictionary key fetch method?", options: ["get()", "find()", "fetch()", "lookup()"], answer: 0, difficulty: "medium" }
+            ],
+            GK: [
+                { q: "Known as the Red Planet?", options: ["Venus", "Jupiter", "Mars", "Saturn"], answer: 2, difficulty: "easy" },
+                { q: "Largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: 3, difficulty: "easy" },
+                { q: "Who painted the Mona Lisa?", options: ["Van Gogh", "Da Vinci", "Picasso", "Monet"], answer: 1, difficulty: "easy" },
+                { q: "Chemical symbol for Gold?", options: ["Go", "Ag", "Au", "Fe"], answer: 2, difficulty: "easy" },
+                { q: "Country with largest population?", options: ["USA", "India", "China", "Brazil"], answer: 1, difficulty: "easy" },
+                { q: "Capital city of Japan?", options: ["Kyoto", "Osaka", "Tokyo", "Hiroshima"], answer: 2, difficulty: "easy" },
+                { q: "How many continents exist?", options: ["5", "6", "7", "8"], answer: 2, difficulty: "easy" },
+                { q: "Essential element for respiration?", options: ["Nitrogen", "Oxygen", "Carbon Dioxide", "Hydrogen"], answer: 1, difficulty: "easy" },
+                { q: "Hardest natural substance on Earth?", options: ["Gold", "Iron", "Diamond", "Platinum"], answer: 2, difficulty: "easy" },
+                { q: "Organ pumping blood in human body?", options: ["Lungs", "Brain", "Liver", "Heart"], answer: 3, difficulty: "easy" },
+                { q: "Author of 'Romeo and Juliet'?", options: ["Shakespeare", "Dickens", "Twain", "Austen"], answer: 0, difficulty: "easy" },
+                { q: "Smallest prime number?", options: ["0", "1", "2", "3"], answer: 2, difficulty: "medium" },
+                { q: "Home to Great Barrier Reef?", options: ["Belize", "Australia", "Fiji", "Maldives"], answer: 1, difficulty: "medium" },
+                { q: "Year World War II ended?", options: ["1943", "1945", "1950", "1939"], answer: 1, difficulty: "medium" },
+                { q: "Most abundant gas in atmosphere?", options: ["Oxygen", "Nitrogen", "Carbon Dioxide", "Argon"], answer: 1, difficulty: "medium" },
+                { q: "Tallest mountain peak in world?", options: ["K2", "Kilimanjaro", "Everest", "Denali"], answer: 2, difficulty: "easy" },
+                { q: "Who discovered Penicillin?", options: ["Pasteur", "Fleming", "Curie", "Newton"], answer: 1, difficulty: "hard" },
+                { q: "Approximate speed of light?", options: ["300,000 km/s", "150,000 km/s", "1,000,000 km/s", "30,000 km/s"], answer: 0, difficulty: "hard" },
+                { q: "Currency of United Kingdom?", options: ["Euro", "Dollar", "Pound Sterling", "Yen"], answer: 2, difficulty: "easy" },
+                { q: "Year Neil Armstrong walked on Moon?", options: ["1965", "1969", "1972", "1968"], answer: 1, difficulty: "medium" }
+            ],
+            CS: [
+                { q: "What does CPU stand for?", options: ["Central Process Unit", "Central Processing Unit", "Computer Processing Utility", "Central Power Unit"], answer: 1, difficulty: "easy" },
+                { q: "Smallest unit of digital data?", options: ["Byte", "Nibble", "Bit", "Word"], answer: 2, difficulty: "easy" },
+                { q: "Data structure operating FIFO?", options: ["Stack", "Queue", "Tree", "Graph"], answer: 1, difficulty: "medium" },
+                { q: "Worst-case time complexity of QuickSort?", options: ["O(n log n)", "O(n)", "O(n²)", "O(1)"], answer: 2, difficulty: "hard" },
+                { q: "Protocol for secure internet browsing?", options: ["HTTP", "FTP", "HTTPS", "SMTP"], answer: 2, difficulty: "easy" },
+                { q: "Fast, volatile CPU-accessed memory?", options: ["HDD", "SSD", "RAM", "ROM"], answer: 2, difficulty: "easy" },
+                { q: "OOP concept hiding implementation details?", options: ["Inheritance", "Polymorphism", "Abstraction", "Encapsulation"], answer: 2, difficulty: "medium" },
+                { q: "What does SQL stand for?", options: ["Structured Query Language", "Sequential Query Logic", "System Quality Language", "Standard Quantum Logic"], answer: 0, difficulty: "easy" },
+                { q: "Binary representation of decimal 10?", options: ["1001", "1010", "1100", "1110"], answer: 1, difficulty: "medium" },
+                { q: "OSI layer handling IP routing?", options: ["Data Link", "Network Layer", "Transport", "Application"], answer: 1, difficulty: "hard" },
+                { q: "What is a Deadlock in OS?", options: ["Virus crash", "Processes blocked waiting for each other's resources", "Memory full", "Infinite loop"], answer: 1, difficulty: "hard" },
+                { q: "Data structure using LIFO order?", options: ["Queue", "Stack", "Array", "Linked List"], answer: 1, difficulty: "easy" },
+                { q: "Primary function of a Compiler?", options: ["Line by line execution", "Translates source code to machine code", "Links database", "Debugs runtime"], answer: 1, difficulty: "medium" },
+                { q: "What does DNS stand for?", options: ["Domain Name System", "Digital Network Storage", "Dynamic Node Server", "Data Navigation Standard"], answer: 0, difficulty: "medium" },
+                { q: "Guaranteed O(n log n) sorting algorithm?", options: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Quick Sort"], answer: 2, difficulty: "hard" },
+                { q: "Main advantage of Hash Tables?", options: ["Keeps data sorted", "Average O(1) lookups", "Zero memory", "No collisions"], answer: 1, difficulty: "hard" },
+                { q: "Standard port number for HTTP traffic?", options: ["21", "22", "80", "443"], answer: 2, difficulty: "medium" },
+                { q: "Attack flooding server traffic?", options: ["SQL Injection", "Man-in-middle", "DDoS", "XSS"], answer: 2, difficulty: "medium" },
+                { q: "Git command copying remote repository?", options: ["git pull", "git clone", "git checkout", "git fork"], answer: 1, difficulty: "easy" },
+                { q: "Space complexity of unoptimized recursive Fibonacci?", options: ["O(1)", "O(n)", "O(2^n)", "O(n log n)"], answer: 1, difficulty: "hard" }
+            ]
+        };
+
+        // Sound Synthesis Engine
+        class SoundEngine {
+            constructor() { this.ctx = null; }
+            init() { if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)(); }
+            playTone(freq, duration, type='triangle', ramp=0) {
+                this.init();
+                const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+                osc.type = type; osc.frequency.setValueAtTime(freq, now);
+                if (ramp) osc.frequency.exponentialRampToValueAtTime(ramp, now + duration);
+                gain.gain.setValueAtTime(0.2, now); gain.gain.exponentialRampToValueAtTime(0.01, now + duration);
+                osc.connect(gain); gain.connect(this.ctx.destination);
+                osc.start(now); osc.stop(now + duration);
+            }
+            playCorrect() { this.playTone(523.25, 0.3, 'triangle', 783.99); }
+            playWrong() { this.playTone(220, 0.3, 'sawtooth', 130.81); }
+            playGameOver() { this.playTone(300, 0.5, 'square', 100); }
+            playVictory() { [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => setTimeout(() => this.playTone(f, 0.2, 'sine'), i * 100)); }
+        }
+        const soundFX = new SoundEngine();
+
+        // Game State Logic
+        let gameState = {
+            playerName: "Player", category: "HTML", difficulty: "easy",
+            questions: [], currentQuestionIdx: 0, score: 0, lives: 3,
+            correctCount: 0, wrongCount: 0, comboCount: 0, skipsLeft: 3,
+            is5050Used: false, timer: 15, timerInterval: null, isPaused: false, timeStarted: 0
+        };
+
+        document.querySelectorAll('.selection-grid').forEach(grid => {
+            grid.addEventListener('click', (e) => {
+                const card = e.target.closest('.select-card');
+                if (!card) return;
+                grid.querySelectorAll('.select-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+            });
+        });
+
+        function setTheme(theme) {
+            document.body.className = `theme-${theme}`;
+            localStorage.setItem('quiz_theme', theme);
+        }
+        setTheme(localStorage.getItem('quiz_theme') || 'dark');
+
+        function showScreen(id) {
+            ['screen-home', 'screen-quiz', 'screen-result'].forEach(s => document.getElementById(s).classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+            if (id === 'modal-scores') renderLeaderboard();
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        function startQuiz() {
+            gameState.playerName = document.getElementById('player-name').value.trim() || "Player";
+            gameState.category = document.querySelector('#category-selector .selected').dataset.value;
+            gameState.difficulty = document.querySelector('#difficulty-selector .selected').dataset.value;
+
+            let questions = questionBank[gameState.category] || [];
+            let filtered = questions.filter(q => q.difficulty === gameState.difficulty);
+            if (filtered.length < 10) filtered = [...questions];
+            gameState.questions = filtered.sort(() => 0.5 - Math.random()).slice(0, 10);
+
+            Object.assign(gameState, { currentQuestionIdx: 0, score: 0, lives: 3, correctCount: 0, wrongCount: 0, comboCount: 0, skipsLeft: 3, is5050Used: false });
+            
+            document.getElementById('btn-5050').disabled = false;
+            document.getElementById('skip-count').innerText = 3;
+            
+            showScreen('screen-quiz');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            clearInterval(gameState.timerInterval);
+            if (gameState.currentQuestionIdx >= gameState.questions.length || gameState.lives <= 0) {
+                endQuiz(); return;
+            }
+
+            const qData = gameState.questions[gameState.currentQuestionIdx];
+            document.getElementById('hud-score').innerText = gameState.score;
+            document.getElementById('hud-progress').innerText = `${gameState.currentQuestionIdx + 1}/${gameState.questions.length}`;
+            document.getElementById('hud-lives').innerText = "❤️".repeat(gameState.lives) + "🖤".repeat(3 - gameState.lives);
+            document.getElementById('progress-bar').style.width = `${(gameState.currentQuestionIdx / gameState.questions.length) * 100}%`;
+            document.getElementById('question-text').innerText = qData.q;
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn animate-pop';
+                btn.innerText = opt;
+                btn.onclick = () => handleAnswer(idx);
+                container.appendChild(btn);
+            });
+
+            gameState.timer = 15;
+            gameState.timeStarted = Date.now();
+            updateTimerUI();
+
+            gameState.timerInterval = setInterval(() => {
+                if (!gameState.isPaused) {
+                    gameState.timer--;
+                    updateTimerUI();
+                    if (gameState.timer <= 0) handleAnswer(null);
+                }
+            }, 1000);
+        }
+
+        function updateTimerUI() {
+            document.getElementById('hud-timer').innerText = gameState.timer;
+            const path = document.getElementById('timer-path');
+            path.style.strokeDashoffset = 126 - (gameState.timer / 15) * 126;
+            path.style.stroke = gameState.timer <= 5 ? "var(--danger)" : "var(--accent-color)";
+        }
+
+        function handleAnswer(selectedIndex) {
+            clearInterval(gameState.timerInterval);
+            const qData = gameState.questions[gameState.currentQuestionIdx];
+            const options = document.querySelectorAll('.option-btn');
+            options.forEach(b => b.disabled = true);
+
+            if (selectedIndex === qData.answer) {
+                soundFX.playCorrect();
+                options[selectedIndex].classList.add('correct');
+                let bonus = ((Date.now() - gameState.timeStarted) / 1000 <= 5) ? 5 : 0;
+                gameState.comboCount++;
+                if (gameState.comboCount % 5 === 0) bonus += 20;
+                gameState.score += 10 + bonus;
+                gameState.correctCount++;
+            } else {
+                soundFX.playWrong();
+                if (selectedIndex !== null) options[selectedIndex].classList.add('wrong');
+                options[qData.answer].classList.add('correct');
+                document.getElementById('screen-quiz').classList.add('shake');
+                setTimeout(() => document.getElementById('screen-quiz').classList.remove('shake'), 400);
+                gameState.lives--;
+                gameState.wrongCount++;
+                gameState.comboCount = 0;
+            }
+
+            setTimeout(() => { gameState.currentQuestionIdx++; loadQuestion(); }, 1200);
+        }
+
+        function use5050() {
+            if (gameState.is5050Used) return;
+            gameState.is5050Used = true;
+            document.getElementById('btn-5050').disabled = true;
+            const qData = gameState.questions[gameState.currentQuestionIdx];
+            let removed = 0;
+            document.querySelectorAll('.option-btn').forEach((btn, idx) => {
+                if (idx !== qData.answer && removed < 2) {
+                    btn.classList.add('dimmed');
+                    btn.disabled = true;
+                    removed++;
+                }
+            });
+        }
+
+        function useSkip() {
+            if (gameState.skipsLeft <= 0) return;
+            gameState.skipsLeft--;
+            document.getElementById('skip-count').innerText = gameState.skipsLeft;
+            gameState.currentQuestionIdx++;
+            loadQuestion();
+        }
+
+        function pauseQuiz() { gameState.isPaused = true; openModal('modal-pause'); }
+        function resumeQuiz() { gameState.isPaused = false; closeModal('modal-pause'); }
+        function restartQuiz() { closeModal('modal-pause'); startQuiz(); }
+        function quitQuiz() { clearInterval(gameState.timerInterval); closeModal('modal-pause'); showScreen('screen-home'); }
+
+        function endQuiz() {
+            clearInterval(gameState.timerInterval);
+            showScreen('screen-result');
+
+            const total = gameState.questions.length;
+            const accuracy = Math.round((gameState.correctCount / total) * 100) || 0;
+            let grade = "D";
+            if (accuracy >= 90) grade = "S";
+            else if (accuracy >= 80) grade = "A";
+            else if (accuracy >= 60) grade = "B";
+            else if (accuracy >= 40) grade = "C";
+
+            document.getElementById('result-grade').innerText = grade;
+            document.getElementById('res-name').innerText = gameState.playerName;
+            document.getElementById('res-score').innerText = gameState.score;
+            document.getElementById('res-accuracy').innerText = `${accuracy}%`;
+            document.getElementById('res-count').innerText = `${gameState.correctCount} / ${gameState.wrongCount}`;
+
+            if (accuracy >= 60) {
+                soundFX.playVictory();
+                if (accuracy >= 80) triggerConfetti();
+            } else soundFX.playGameOver();
+
+            // Unlock Badges
+            document.getElementById('badge-1').classList.add('unlocked');
+            if (gameState.score >= 50) document.getElementById('badge-2').classList.add('unlocked');
+            if (gameState.score >= 100) document.getElementById('badge-3').classList.add('unlocked');
+            if (accuracy === 100) document.getElementById('badge-4').classList.add('unlocked');
+
+            // Save score
+            let scores = JSON.parse(localStorage.getItem('quiz_highscores') || '[]');
+            scores.push({ name: gameState.playerName, score: gameState.score, category: gameState.category, date: new Date().toLocaleDateString() });
+            scores.sort((a, b) => b.score - a.score);
+            localStorage.setItem('quiz_highscores', JSON.stringify(scores.slice(0, 10)));
+        }
+
+        function renderLeaderboard() {
+            const tbody = document.getElementById('leaderboard-body');
+            tbody.innerHTML = '';
+            let scores = JSON.parse(localStorage.getItem('quiz_highscores') || '[]');
+            if (!scores.length) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;">No high scores yet!</td></tr>`;
+                return;
+            }
+            scores.forEach(s => {
+                tbody.innerHTML += `<tr><td><strong>${s.name}</strong></td><td>${s.category}</td><td><span style="color:var(--accent-color);font-weight:700;">${s.score}</span></td><td>${s.date}</td></tr>`;
+            });
+        }
+
+        // Particle Canvas Background
+        const pCanvas = document.getElementById('particles-canvas'), pCtx = pCanvas.getContext('2d');
+        let particles = [];
+        function resizeCanvas() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        for (let i = 0; i < 40; i++) {
+            particles.push({
+                x: Math.random() * window.innerWidth, y: Math.random() * window.innerHeight,
+                size: Math.random() * 3 + 1, vx: (Math.random() - 0.5) * 0.5, vy: (Math.random() - 0.5) * 0.5
+            });
+        }
+
+        function animateParticles() {
+            pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+            pCtx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+            particles.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0 || p.x > pCanvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > pCanvas.height) p.vy *= -1;
+                pCtx.beginPath(); pCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); pCtx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+        // Confetti Engine
+        const cCanvas = document.getElementById('confetti-canvas'), cCtx = cCanvas.getContext('2d');
+        let confetti = [];
+        function triggerConfetti() {
+            cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+            confetti = Array.from({ length: 100 }, () => ({
+                x: Math.random() * cCanvas.width, y: -10, size: Math.random() * 6 + 4,
+                color: `hsl(${Math.random() * 360}, 80%, 60%)`, vx: (Math.random() - 0.5) * 4, vy: Math.random() * 3 + 2
+            }));
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            let active = false;
+            confetti.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.y < cCanvas.height) active = true;
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(p.x, p.y, p.size, p.size);
+            });
+            if (active) requestAnimationFrame(animateConfetti);
+        }
+    </script>
+</body>
+</html>
